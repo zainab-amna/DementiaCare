@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#073b4c">
+
+    <title>DementiaCare | Login</title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+<div class="login-page">
+
+    <!-- LEFT BRANDING SECTION -->
+
+    <section class="brand-section">
+
+        <div class="brand-logo">
+            <div class="logo-icon">✦</div>
+            <span>DementiaCare</span>
+        </div>
+
+        <div class="brand-content">
+
+            <span class="eyebrow">
+                CARE • MEMORY • CONNECTION
+            </span>
+
+            <h1>
+                Every memory deserves
+                a <span>beautiful tomorrow.</span>
+            </h1>
+
+            <p>
+                A thoughtful digital companion designed
+                to make everyday care, memory support
+                and meaningful connections easier.
+            </p>
+
+            <div class="brand-features">
+
+                <div class="feature">
+                    <div class="feature-icon">♡</div>
+                    <div>
+                        <h3>Compassionate Care</h3>
+                        <p>Support that puts people first.</p>
+                    </div>
+                </div>
+
+                <div class="feature">
+                    <div class="feature-icon">✧</div>
+                    <div>
+                        <h3>Meaningful Activities</h3>
+                        <p>Encouraging everyday engagement.</p>
+                    </div>
+                </div>
+
+                <div class="feature">
+                    <div class="feature-icon">◷</div>
+                    <div>
+                        <h3>Everyday Assistance</h3>
+                        <p>Making daily routines easier.</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="brand-footer">
+            <span>Designed with care, for every day.</span>
+            <span>© 2026 DementiaCare</span>
+        </div>
+
+        <div class="glow glow-one"></div>
+        <div class="glow glow-two"></div>
+
+    </section>
+
+
+    <!-- RIGHT LOGIN SECTION -->
+
+    <main class="form-section">
+
+        <!-- THEME SELECTOR -->
+
+        <div class="theme-control auth-theme-control"
+             aria-label="Appearance settings">
+
+            <label for="themeSelect">Appearance</label>
+
+            <select id="themeSelect" class="theme-select">
+
+                <option value="system">System</option>
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+
+            </select>
+
+        </div>
+
+
+        <!-- MOBILE LOGO -->
+
+        <div class="mobile-logo">
+
+            <div class="logo-icon">✦</div>
+
+            <span>DementiaCare</span>
+
+        </div>
+
+
+        <!-- LOGIN CARD -->
+
+        <div class="login-card">
+
+            <div class="welcome-icon">♡</div>
+
+            <span class="welcome-label">
+                WELCOME BACK
+            </span>
+
+            <h2>Sign in to your account</h2>
+
+            <p class="form-description">
+                We're happy to have you here.
+                Please enter your details to continue.
+            </p>
+
+
+            <form id="loginForm">
+
+                <!-- EMAIL FIELD -->
+
+                <div class="input-group">
+
+                    <label for="email">Email address</label>
+
+                    <div class="input-wrapper">
+
+                        <svg viewBox="0 0 24 24"
+                             aria-hidden="true">
+
+                            <rect x="3" y="5"
+                                  width="18" height="14"
+                                  rx="3"/>
+
+                            <path d="m4 7 8 6 8-6"/>
+
+                        </svg>
+
+                        <input
+                            type="email"
+                            id="email"
+                            placeholder="Enter your email address"
+                            autocomplete="email"
+                            required
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <!-- PASSWORD FIELD -->
+
+                <div class="input-group">
+
+                    <label for="password">Password</label>
+
+                    <div class="input-wrapper">
+
+                        <svg viewBox="0 0 24 24"
+                             aria-hidden="true">
+
+                            <rect x="4" y="10"
+                                  width="16" height="11"
+                                  rx="2"/>
+
+                            <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+
+                            <path d="M12 14v3"/>
+
+                        </svg>
+
+                        <input
+                            type="password"
+                            id="password"
+                            placeholder="Enter your password"
+                            autocomplete="current-password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="toggle-password"
+                            id="togglePassword"
+                            aria-label="Show password"
+                            aria-pressed="false"
+                        >
+                            Show
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <!-- FORM OPTIONS -->
+
+                <div class="form-options">
+
+                    <label class="remember-option">
+
+                        <input type="checkbox" id="remember">
+
+                        <span>Remember me</span>
+
+                    </label>
+
+                    <a href="#" id="forgotPassword">
+                        Forgot password?
+                    </a>
+
+                </div>
+
+
+                <!-- SIGN IN BUTTON -->
+
+                <button type="submit" class="login-button">
+
+                    <span>Sign In</span>
+
+                    <span class="button-arrow">→</span>
+
+                </button>
+
+
+                <!-- LOGIN MESSAGE -->
+
+                <p
+                    id="loginMessage"
+                    class="message"
+                    role="status"
+                    aria-live="polite"
+                ></p>
+
+            </form>
+
+
+            <!-- DIVIDER -->
+
+            <div class="separator">
+
+                <span>OR</span>
+
+            </div>
+
+
+            <!-- REGISTRATION LINK -->
+
+            <p class="signup-text">
+
+                New to DementiaCare?
+
+                <a href="register.html">
+                    Create an account
+                </a>
+
+            </p>
+
+
+            <!-- SECURITY NOTE -->
+
+            <div class="security-note">
+
+                <span>🔒</span>
+
+                <p>
+                    Your privacy and information deserve
+                    the highest level of care.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- MOBILE FOOTER -->
+
+        <footer class="mobile-footer">
+
+            © 2026 DementiaCare · Made with care
+
+        </footer>
+
+    </main>
+
+</div>
+
+
+<!-- JAVASCRIPT FILES -->
+
+<script src="js/theme.js"></script>
+<script src="js/script.js"></script>
+
+</body>
+</html>

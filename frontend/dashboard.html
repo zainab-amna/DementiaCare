@@ -1,0 +1,507 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DementiaCare | Dashboard</title>
+
+    <link rel="stylesheet" href="css/dashboard.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+.medication-header-actions { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+.medicine-form { margin:18px 0; padding:18px; border:1px solid #dce5e8; border-radius:12px; background:#f8fbfb; }
+.medicine-form[hidden] { display:none !important; }
+.medicine-form h4 { margin:0 0 14px; }
+.medicine-form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.medicine-form-grid label { display:flex; flex-direction:column; gap:6px; font-size:13px; font-weight:600; }
+.medicine-form-grid input { width:100%; min-width:0; padding:10px; border:1px solid #cbd5d8; border-radius:8px; font:inherit; box-sizing:border-box; background:white; color:#263238; }
+.medicine-form-actions,.medicine-actions { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:12px; }
+.medicine-actions button { cursor:pointer; }
+.medicine-form-message { margin:8px 0 0; font-size:13px; }
+@media(max-width:600px) { .medicine-form-grid { grid-template-columns:1fr; } }
+</style>
+
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+
+        <div class="logo">
+            <div class="logo-icon">✦</div>
+            <span>Dementia<span class="logo-light">Care</span></span>
+        </div>
+
+        <div class="menu-label">MAIN MENU</div>
+
+        <nav>
+            <a href="#overview" class="nav-link active">▦ <span>Dashboard</span></a>
+            <a href="#patient" class="nav-link">♡ <span>Patient Profile</span></a>
+            <a href="#activities" class="nav-link">☑ <span>Daily Activities</span></a>
+            <a href="#medications" class="nav-link">✚ <span>Medications</span></a>
+            <a href="#appointments" class="nav-link">▣ <span>Appointments</span></a>
+            <a href="#journal" class="nav-link">▤ <span>Memory Journal</span></a>
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <div class="help-card">
+                <div class="help-icon">?</div>
+                <h4>Need assistance?</h4>
+                <p>We're here to support your caregiving journey.</p>
+
+                <button onclick="alert('Please contact your care team for assistance.')">
+                    Get Help
+                </button>
+            </div>
+
+            <a href="login.html" class="logout" id="logoutBtn">
+                ↪ <span>Log Out</span>
+            </a>
+
+        </div>
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content" id="overview">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+
+            <button class="menu-toggle" id="menuToggle">☰</button>
+
+            <div class="breadcrumb">
+                <span>Pages</span> / <strong>Dashboard</strong>
+            </div>
+
+            <div class="topbar-actions">
+
+                <select id="themeSelect" class="theme-select" aria-label="Choose appearance">
+                    <option value="light">☀ Light Mode</option>
+                    <option value="dark">☾ Dark Mode</option>
+                    <option value="system">⚙ System Default</option>
+                </select>
+
+                <button class="icon-button"
+                    onclick="alert('You are all caught up!')"
+                    title="Notifications">
+                    ♧
+                </button>
+
+                <div class="profile">
+                    <div class="avatar" id="caregiverAvatar">--</div>
+
+                    <div>
+                        <strong id="caregiverTopbarName">Loading...</strong>
+                        <small>Caregiver</small>
+                    </div>
+                </div>
+
+            </div>
+        </header>
+
+
+        <!-- WELCOME -->
+        <section class="welcome-section">
+
+            <div>
+                <p class="eyebrow">YOUR CARE JOURNEY</p>
+
+                <h1 id="welcomeHeading">Welcome! 👋</h1>
+
+                <p class="welcome-text">
+                    Every small moment of care makes a meaningful difference.
+                </p>
+            </div>
+
+            <div class="welcome-date">
+                <span>Today's Date</span>
+                <strong id="currentDate">Loading...</strong>
+            </div>
+
+        </section>
+
+
+        <!-- PATIENT PROFILE -->
+        <section class="patient-banner" id="patient">
+
+            <div class="patient-avatar">MM</div>
+
+            <div class="patient-info">
+
+                <span class="status-label">● CARE PROFILE</span>
+
+                <h2>Loading patient...</h2>
+
+                <p>Loading patient details...</p>
+
+                <div class="patient-tags">
+                    <span>Patient Profile</span>
+                </div>
+
+            </div>
+
+            <div class="patient-details">
+
+                <div>
+                    <small>Caregiver</small>
+                    <strong id="patientCaregiverName">Loading...</strong>
+                </div>
+
+                <div>
+                    <small>Care Plan</small>
+                    <strong>Daily Support</strong>
+                </div>
+
+                <div>
+                    <small>Last Updated</small>
+                    <strong>Today</strong>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- STATISTICS -->
+        <section class="stats-grid">
+
+            <div class="stat-card">
+
+                <div class="stat-top">
+                    <span>Daily Activities</span>
+                    <div class="stat-icon purple">☑</div>
+                </div>
+
+                <h2 id="activityCount">0/0</h2>
+
+                <p>Activities completed</p>
+
+                <div class="progress-track">
+                    <div class="progress-fill purple-fill" id="activityProgress"></div>
+                </div>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <div class="stat-top">
+                    <span>Medication</span>
+                    <div class="stat-icon green">✚</div>
+                </div>
+
+                <h2 id="medicationCount">0/0</h2>
+
+                <p>Reminders completed</p>
+
+                <div class="progress-track">
+                    <div class="progress-fill green-fill" id="medicationProgress"></div>
+                </div>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <div class="stat-top">
+                    <span>Appointments</span>
+                    <div class="stat-icon orange">▣</div>
+                </div>
+
+                <h2 id="appointmentCount">0</h2>
+
+                <p>Upcoming appointments</p>
+
+                <div class="stat-note">View your care schedule</div>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <div class="stat-top">
+                    <span>Care Status</span>
+                    <div class="stat-icon blue">♡</div>
+                </div>
+
+                <h2 class="status-good">Active</h2>
+
+                <p>Care plan is in progress</p>
+
+                <div class="stat-note">Keep up the great work!</div>
+
+            </div>
+
+        </section>
+
+
+        <!-- CONTENT GRID -->
+        <section class="content-grid">
+
+
+            <!-- DAILY ACTIVITIES -->
+            <div class="card activities-card" id="activities">
+
+                <div class="card-header">
+
+                    <div>
+                        <h3>Daily Activities</h3>
+                        <p>Help your patient stay active and engaged.</p>
+                    </div>
+
+                    <button class="primary-btn" id="addActivity">
+                        + Add Activity
+                    </button>
+
+                </div>
+
+                <!-- REAL ACTIVITIES WILL LOAD HERE -->
+                <div class="activity-list" id="activityList">
+
+                    <p class="empty-message">Loading activities...</p>
+
+                </div>
+
+            </div>
+
+
+            <!-- MEDICATIONS -->
+            <div class="card" id="medications">
+
+                <div class="card-header">
+
+                    <div>
+                        <h3>Medication Reminders</h3>
+                        <p>Today's medication schedule.</p>
+                    </div>
+
+                    <div class="medication-header-actions">
+                        <span class="small-badge">Today</span>
+                        <button class="primary-btn" type="button" id="addMedicine">
+                            + Add Medicine
+                        </button>
+                    </div>
+
+                </div>
+
+
+                <div class="medication-list" id="medicationList">
+                    <p class="empty-message">Loading medicines...</p>
+                </div>
+
+
+                <form id="medicineForm" class="medicine-form" hidden>
+                    <h4 id="medicineFormTitle">Add Medicine</h4>
+                    <div class="medicine-form-grid">
+                        <label>Medicine name
+                            <input type="text" id="medicineName" required maxlength="100">
+                        </label>
+                        <label>Dosage
+                            <input type="text" id="medicineDosage" required placeholder="e.g. 1 tablet">
+                        </label>
+                        <label>Frequency
+                            <input type="text" id="medicineFrequency" required placeholder="e.g. Once daily">
+                        </label>
+                        <label>Reminder date
+                            <input type="date" id="medicineDate" required>
+                        </label>
+                        <label>Reminder time
+                            <input type="time" id="medicineTime" required>
+                        </label>
+                        <label>Instructions (optional)
+                            <input type="text" id="medicineInstructions" placeholder="e.g. After food">
+                        </label>
+                    </div>
+                    <div class="medicine-form-actions">
+                        <button type="submit" class="primary-btn" id="saveMedicine">Save Medicine</button>
+                        <button type="button" class="text-btn" id="cancelMedicine">Cancel</button>
+                    </div>
+                    <p id="medicineFormMessage" class="medicine-form-message" aria-live="polite"></p>
+                </form>
+
+                <p class="medical-note">
+                    Follow the patient's clinician-approved medication plan.
+                    This dashboard does not provide dosage instructions.
+                </p>
+
+            </div>
+
+
+            <!-- APPOINTMENTS -->
+            <div class="card" id="appointments">
+
+                <div class="card-header">
+
+                    <div>
+                        <h3>Upcoming Appointments</h3>
+                        <p>Important dates to remember.</p>
+                    </div>
+
+                    <button class="text-btn" id="addAppointment">
+                        + Add
+                    </button>
+
+                </div>
+
+
+                <div class="appointment-item">
+
+                    <div class="appointment-date">
+                        <strong>25</strong>
+                        <span>NOV</span>
+                    </div>
+
+                    <div class="appointment-info">
+                        <strong>Neurology Consultation</strong>
+                        <span>10:30 AM · City Hospital</span>
+                    </div>
+
+                </div>
+
+
+                <div class="appointment-item">
+
+                    <div class="appointment-date green-date">
+                        <strong>28</strong>
+                        <span>NOV</span>
+                    </div>
+
+                    <div class="appointment-info">
+                        <strong>Care Review Meeting</strong>
+                        <span>2:00 PM · Online Meeting</span>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- CARE PROGRESS -->
+            <div class="card">
+
+                <div class="card-header">
+
+                    <div>
+                        <h3>Weekly Care Progress</h3>
+                        <p>Activity completion overview.</p>
+                    </div>
+
+                    <span class="small-badge">This Week</span>
+
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="progressChart"></canvas>
+                </div>
+
+            </div>
+
+
+            <!-- MEMORY JOURNAL -->
+            <div class="card journal-card" id="journal">
+
+                <div class="card-header">
+
+                    <div>
+                        <h3>Memory Journal</h3>
+                        <p>Save meaningful moments and memories.</p>
+                    </div>
+
+                    <span class="journal-icon">📔</span>
+
+                </div>
+
+
+                <textarea
+                    id="journalEntry"
+                    placeholder="Write about today's special moments..."
+                ></textarea>
+
+
+                <div class="journal-footer">
+
+                    <span id="journalStatus">
+                        Your memories matter ❤️
+                    </span>
+
+                    <button class="primary-btn" id="saveJournal">
+                        Save Entry
+                    </button>
+
+                </div>
+
+
+                <div id="journalEntries" class="journal-entries"></div>
+
+            </div>
+
+        </section>
+
+
+        <!-- FOOTER -->
+        <footer>
+            <p>© 2026 DementiaCare · Supporting every moment of care 💙</p>
+        </footer>
+
+    </main>
+
+</div>
+
+
+<!-- LOGOUT CONFIRMATION MODAL -->
+<div class="logout-modal"
+     id="logoutModal"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="logoutModalTitle"
+     aria-describedby="logoutModalMessage"
+     aria-hidden="true">
+
+    <div class="logout-modal-content">
+
+        <div class="logout-icon">↪</div>
+
+        <h2 id="logoutModalTitle">Log Out?</h2>
+
+        <p id="logoutModalMessage">
+            Are you sure you want to log out of your account?
+        </p>
+
+        <div class="logout-modal-buttons">
+
+            <button type="button"
+                    id="cancelLogout"
+                    class="cancel-btn">
+                Cancel
+            </button>
+
+            <button type="button"
+                    id="confirmLogout"
+                    class="confirm-btn">
+                Log Out
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- DASHBOARD JAVASCRIPT -->
+<script src="js/dashboard.js"></script>
+
+</body>
+</html>

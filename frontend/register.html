@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Create Account | DementiaCare</title>
+
+    <!-- CSS FILES -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/register.css">
+
+    <!-- GOOGLE FONTS -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+</head>
+
+<body>
+
+<div class="register-page">
+
+    <!-- =====================================
+         LEFT BRANDING SECTION
+    ====================================== -->
+
+    <section class="register-brand">
+
+        <div class="brand-logo">
+            <div class="logo-icon">✦</div>
+            <span>DementiaCare</span>
+        </div>
+
+        <div class="register-brand-content">
+
+            <span class="eyebrow">
+                CARE • MEMORY • CONNECTION
+            </span>
+
+            <h1>
+                Begin your journey
+                towards <span>better care.</span>
+            </h1>
+
+            <p>
+                Create your DementiaCare account and
+                become part of a compassionate
+                care community.
+            </p>
+
+            <div class="register-benefits">
+
+                <div>♡ Compassionate care support</div>
+                <div>✧ Meaningful memory activities</div>
+                <div>◷ Organized daily assistance</div>
+                <div>✦ Connected care community</div>
+
+            </div>
+
+        </div>
+
+        <div class="brand-bottom">
+            © 2026 DementiaCare
+            <span>Made with care.</span>
+        </div>
+
+    </section>
+
+
+    <!-- =====================================
+         REGISTRATION SECTION
+    ====================================== -->
+
+    <main class="register-form-section">
+
+        <!-- TOP BAR -->
+
+        <div class="register-topbar">
+
+            <a href="login.html" class="back-link">
+                ← Back to Login
+            </a>
+
+            <!-- THEME SELECTOR -->
+
+            <div class="theme-control auth-theme-control"
+                 aria-label="Appearance settings">
+
+                <label for="themeSelect">Appearance</label>
+
+                <select id="themeSelect"
+                        class="theme-select"
+                        aria-label="Choose appearance">
+
+                    <option value="system">System</option>
+                    <option value="light">Light Mode</option>
+                    <option value="dark">Dark Mode</option>
+
+                </select>
+
+            </div>
+
+        </div>
+
+
+        <!-- REGISTRATION CARD -->
+
+        <div class="register-card">
+
+            <!-- HEADING -->
+
+            <div class="register-heading">
+
+                <div class="welcome-icon">♡</div>
+
+                <span class="welcome-label">
+                    JOIN DEMENTIACARE
+                </span>
+
+                <h2>Create your account</h2>
+
+                <p>
+                    Complete the following steps to get started.
+                </p>
+
+            </div>
+
+
+            <!-- TWO-STEP PROGRESS -->
+
+            <div class="step-progress">
+
+                <div class="progress-step active" id="indicator1">
+                    <span>1</span>
+                    <small>Personal</small>
+                </div>
+
+                <div class="progress-line" id="line1"></div>
+
+                <div class="progress-step" id="indicator2">
+                    <span>2</span>
+                    <small>Security</small>
+                </div>
+
+            </div>
+
+
+            <!-- REGISTRATION FORM -->
+
+            <form id="registerForm" novalidate>
+
+                <!-- STEP 1: PERSONAL INFORMATION -->
+
+                <div class="form-step active" id="step1">
+
+                    <h3>Personal Information</h3>
+
+                    <p class="step-description">
+                        Tell us a little about yourself.
+                    </p>
+
+
+                    <!-- FULL NAME -->
+
+                    <div class="register-input-group">
+
+                        <label for="fullName">
+                            Full Name
+                        </label>
+
+                        <input
+                            type="text"
+                            id="fullName"
+                            name="fullName"
+                            placeholder="Enter your full name"
+                            autocomplete="name"
+                            required
+                        >
+
+                    </div>
+
+
+                    <!-- EMAIL -->
+
+                    <div class="register-input-group">
+
+                        <label for="email">
+                            Email Address
+                        </label>
+
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            placeholder="Enter your email"
+                            autocomplete="email"
+                            required
+                        >
+
+                    </div>
+
+
+                    <!-- PHONE -->
+
+                    <div class="register-input-group">
+
+                        <label for="phone">
+                            Phone Number
+                        </label>
+
+                        <input
+                            type="tel"
+                            id="phone"
+                            name="phone"
+                            placeholder="Enter your phone number"
+                            autocomplete="tel"
+                            required
+                        >
+
+                    </div>
+
+
+                    <!-- CONTINUE BUTTON -->
+
+                    <button
+                        type="button"
+                        class="register-button"
+                        onclick="nextStep(1)"
+                    >
+                        Continue →
+                    </button>
+
+                </div>
+
+
+                <!-- STEP 2: ACCOUNT SECURITY -->
+
+                <div class="form-step" id="step2">
+
+                    <h3>Secure Your Account</h3>
+
+                    <p class="step-description">
+                        Create a strong password.
+                    </p>
+
+
+                    <!-- PASSWORD -->
+
+                    <div class="register-input-group">
+
+                        <label for="password">
+                            Password
+                        </label>
+
+                        <div class="password-field">
+
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                placeholder="Create password"
+                                autocomplete="new-password"
+                                minlength="8"
+                                required
+                            >
+
+                            <button
+                                type="button"
+                                onclick="toggleField('password', this)"
+                            >
+                                Show
+                            </button>
+
+                        </div>
+
+
+                        <!-- PASSWORD STRENGTH -->
+
+                        <div class="password-strength">
+
+                            <div id="strengthBar"></div>
+
+                        </div>
+
+                        <small id="strengthText">
+                            Password strength
+                        </small>
+
+                    </div>
+
+
+                    <!-- CONFIRM PASSWORD -->
+
+                    <div class="register-input-group">
+
+                        <label for="confirmPassword">
+                            Confirm Password
+                        </label>
+
+                        <div class="password-field">
+
+                            <input
+                                type="password"
+                                id="confirmPassword"
+                                name="confirmPassword"
+                                placeholder="Confirm password"
+                                autocomplete="new-password"
+                                required
+                            >
+
+                            <button
+                                type="button"
+                                onclick="toggleField('confirmPassword', this)"
+                            >
+                                Show
+                            </button>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- TERMS AND CONDITIONS -->
+
+                    <label class="terms-option">
+
+                        <input
+                            type="checkbox"
+                            id="terms"
+                            name="terms"
+                            required
+                        >
+
+                        <span>
+                            I agree to the
+
+                            <a href="terms.html">
+                                Terms and Conditions
+                            </a>
+
+                            and
+
+                            <a href="privacy.html">
+                                Privacy Policy
+                            </a>.
+                        </span>
+
+                    </label>
+
+
+                    <!-- NAVIGATION BUTTONS -->
+
+                    <div class="step-buttons">
+
+                        <button
+                            type="button"
+                            class="secondary-button"
+                            onclick="previousStep(2)"
+                        >
+                            ← Back
+                        </button>
+
+
+                        <button
+                            type="submit"
+                            class="register-button"
+                        >
+                            Create Account →
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <!-- REGISTRATION MESSAGE -->
+
+                <p
+                    id="registerMessage"
+                    class="register-message"
+                    role="status"
+                    aria-live="polite"
+                ></p>
+
+            </form>
+
+
+            <!-- LOGIN LINK -->
+
+            <div class="register-login">
+
+                Already have an account?
+
+                <a href="login.html">
+                    Sign In
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <!-- FOOTER -->
+
+        <footer class="register-footer">
+            © 2026 DementiaCare · Made with care
+        </footer>
+
+    </main>
+
+</div>
+
+
+<!-- JAVASCRIPT FILES -->
+
+<script src="js/theme.js"></script>
+<script src="js/register.js"></script>
+
+</body>
+</html>

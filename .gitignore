@@ -1,0 +1,18 @@
+# Environment variables and credentials
+.env
+.env.*
+!.env.example
+*serviceAccountKey*.json
+*firebase-adminsdk*.json
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# IDE and operating system
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
