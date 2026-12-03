@@ -24,7 +24,11 @@
 .medicine-form-grid input { width:100%; min-width:0; padding:10px; border:1px solid #cbd5d8; border-radius:8px; font:inherit; box-sizing:border-box; background:white; color:#263238; }
 .medicine-form-actions,.medicine-actions { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:12px; }
 .medicine-actions button { cursor:pointer; }
-.medicine-form-message { margin:8px 0 0; font-size:13px; }
+.medicine-form-message { margin:8px 0 0; font-size:13px; }\n.patient-selector { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:12px 0; }
+.patient-selector label { font-size:13px; font-weight:600; color:#52636a; }
+.patient-selector select { min-width:190px; max-width:100%; padding:9px 12px; border:1px solid #cbd5d8; border-radius:8px; background:#fff; color:#263238; font:inherit; }
+.patient-selector select:disabled { opacity:.7; cursor:wait; }
+@media(max-width:600px) { .patient-selector { align-items:flex-start; flex-direction:column; } .patient-selector select { width:100%; } }
 @media(max-width:600px) { .medicine-form-grid { grid-template-columns:1fr; } }
 </style>
 
@@ -138,11 +142,52 @@
 
             <div class="patient-avatar">MM</div>
 
-            <div class="patient-info">
+<div class="patient-info">
 
-                <span class="status-label">● CARE PROFILE</span>
+    <span class="status-label">● CARE PROFILE</span>
 
-                <h2>Loading patient...</h2>
+    <div class="patient-selector">
+        <label for="patientSelector">Select Patient:</label>
+        <select id="patientSelector">
+            <option value="">Loading patients...</option>
+        </select>
+         
+<button type="button" id="showAddPatient" class="primary-btn">
+    + Add Patient
+</button>
+
+<form id="addPatientForm" hidden style="margin-top:15px; padding:15px; border:1px solid #ddd; border-radius:10px;">
+    <h3>Add New Patient</h3>
+
+    <label>Patient Full Name</label>
+    <input type="text" id="newPatientName" required maxlength="100">
+
+    <label>Age</label>
+    <input type="number" id="newPatientAge" required min="1" max="120">
+
+    <label>Gender</label>
+    <select id="newPatientGender" required>
+        <option value="">Select gender</option>
+        <option value="Male">Male</option>
+        <option value="Female">Female</option>
+        <option value="Other">Other</option>
+    </select>
+
+    <label>Phone Number (optional)</label>
+    <input type="tel" id="newPatientPhone">
+
+    <label>Address (optional)</label>
+    <textarea id="newPatientAddress"></textarea>
+
+    <button type="submit" class="primary-btn">Save Patient</button>
+    <button type="button" id="cancelAddPatient" class="text-btn">Cancel</button>
+
+    <p id="addPatientMessage" role="status"></p>
+</form>
+
+    </div>
+
+    <h2>Loading patient...</h2>
 
                 <p>Loading patient details...</p>
 

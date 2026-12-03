@@ -14,7 +14,8 @@ document.addEventListener("DOMContentLoaded", function () {
         "null"
     );
 
-    const patientId = "03AgE7u6rtZTiQkadOHw";
+    let currentPatientId = null;
+    let patients = [];
 
     if (!token) {
         window.location.href = "login.html";
@@ -144,10 +145,9 @@ document.addEventListener("DOMContentLoaded", function () {
     // Load activities from Firestore through Flask
     async function loadActivities() {
         if (!activityList) return;
-
         try {
             const response = await fetch(
-                `http://127.0.0.1:5000/api/patients/${patientId}/daily-activities`,
+                `http://127.0.0.1:5000/api/patients/${currentPatientId}/daily-activities`,
                 {
                     method: "GET",
                     headers: {
@@ -171,51 +171,69 @@ document.addEventListener("DOMContentLoaded", function () {
                 activityList.innerHTML =
                     '<p class="empty-message">No activities added yet.</p>';
             } else {
-                result.activities.forEach(function (activity) {
-                    const item = document.createElement("div");
-                    item.className = "activity-item";
 
-                    const icon = document.createElement("div");
-                    icon.className = "activity-icon blue";
-                    icon.textContent = "★";
+result.activities.forEach(function (activity) {
+    const item = document.createElement("div");
+    item.className = "activity-item";
 
-                    const info = document.createElement("div");
-                    info.className = "activity-info";
+    const icon = document.createElement("div");
+    icon.className = "activity-icon blue";
+    icon.textContent = "★";
 
-                    const title = document.createElement("strong");
-                    title.textContent = activity.activity_name;
+    const info = document.createElement("div");
+    info.className = "activity-info";
 
-                    const time = document.createElement("span");
-                    time.textContent =
-                        `${activity.activity_date} · ${activity.activity_time}`;
+    const title = document.createElement("strong");
+    title.textContent = activity.activity_name;
 
-                    info.appendChild(title);
-                    info.appendChild(time);
+    const time = document.createElement("span");
+    time.textContent =
+        `${activity.activity_date} · ${activity.activity_time}`;
 
-                    if (activity.description) {
-                        const description = document.createElement("small");
-                        description.textContent = activity.description;
-                        info.appendChild(description);
-                    }
+    info.appendChild(title);
+    info.appendChild(time);
 
-                    const button = document.createElement("button");
-                    button.className = "complete-btn";
-                    button.type = "button";
-                    button.dataset.id = activity.activity_id;
+    if (activity.description) {
+        const description = document.createElement("small");
+        description.textContent = activity.description;
+        info.appendChild(description);
+    }
 
-                    if (activity.status === "Completed") {
-                        button.classList.add("done");
-                        button.textContent = "Completed";
-                    } else {
-                        button.textContent = "Complete";
-                    }
+    const completeButton = document.createElement("button");
+    completeButton.className = "complete-btn";
+    completeButton.type = "button";
+    completeButton.dataset.id = activity.activity_id;
 
-                    item.appendChild(icon);
-                    item.appendChild(info);
-                    item.appendChild(button);
+    if (activity.status === "Completed") {
+        completeButton.classList.add("done");
+        completeButton.textContent = "Completed";
+    } else {
+        completeButton.textContent = "Complete";
+    }
 
-                    activityList.appendChild(item);
-                });
+    const actions = document.createElement("div");
+    actions.className = "activity-actions";
+
+    const editButton = document.createElement("button");
+    editButton.type = "button";
+    editButton.className = "text-btn";
+    editButton.textContent = "Edit";
+    editButton.dataset.action = "edit";
+    editButton.dataset.id = activity.activity_id;
+
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.className = "text-btn";
+    deleteButton.textContent = "Delete";
+    deleteButton.dataset.action = "delete";
+    deleteButton.dataset.id = activity.activity_id;
+
+    actions.append(editButton, deleteButton);
+
+    item.append(icon, info, completeButton, actions);
+    activityList.appendChild(item);
+});
+
             }
 
             updateActivityProgress(result.activities);
@@ -235,8 +253,12 @@ document.addEventListener("DOMContentLoaded", function () {
 
             if (!activityName || !activityName.trim()) return;
 
-            const description =
-                prompt("Enter activity description:") || "";
+            const description = prompt("Enter activity description:");
+
+            if (!description || !description.trim()) {
+                alert("Please enter an activity description.");
+                return;
+            }
 
             const activityDate = prompt(
                 "Enter activity date (YYYY-MM-DD):"
@@ -250,6 +272,20 @@ document.addEventListener("DOMContentLoaded", function () {
 
             if (!activityTime || !activityTime.trim()) return;
 
+            // Read the patient ID from the dropdown at click time.
+            // This avoids sending null if the selected patient changed or
+            // currentPatientId was not synchronized yet.
+            const selectedPatientId = patientSelector && patientSelector.value
+                ? patientSelector.value.trim()
+                : (currentPatientId || "").trim();
+
+            if (!selectedPatientId) {
+                alert("Please wait for the patient list to load, then select a patient.");
+                return;
+            }
+
+            currentPatientId = selectedPatientId;
+
             try {
                 const response = await fetch(
                     "http://127.0.0.1:5000/api/daily-activities",
@@ -260,7 +296,7 @@ document.addEventListener("DOMContentLoaded", function () {
                             "Content-Type": "application/json"
                         },
                         body: JSON.stringify({
-                            patient_id: patientId,
+                            patient_id: selectedPatientId,
                             activity_name: activityName.trim(),
                             description: description.trim(),
                             activity_date: activityDate.trim(),
@@ -274,7 +310,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 if (!response.ok) {
                     throw new Error(
-                        result.error || "Unable to save activity."
+                        result.message || result.error || "Unable to save activity."
                     );
                 }
 
@@ -290,47 +326,163 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    // Mark activity as completed in Firestore
+
+// =====================================
+// COMPLETE, EDIT AND DELETE ACTIVITIES
+// =====================================
+
     if (activityList) {
         activityList.addEventListener("click", async function (event) {
-            const button = event.target.closest(".complete-btn");
 
-            if (!button || button.classList.contains("done")) return;
+            const button = event.target.closest("button");
+            if (!button) return;
 
             const activityId = button.dataset.id;
+            if (!activityId) return;
+
+            const action = button.dataset.action;
 
             try {
-                const response = await fetch(
-                    `http://127.0.0.1:5000/api/daily-activities/${activityId}`,
-                    {
-                        method: "PUT",
-                        headers: {
-                            "Authorization": `Bearer ${token}`,
-                            "Content-Type": "application/json"
-                        },
-                        body: JSON.stringify({
-                            status: "Completed"
-                        })
-                    }
-                );
 
-                const result = await response.json();
+               // EDIT ACTIVITY
+               if (action === "edit") {
 
-                if (!response.ok) {
-                    throw new Error(
-                        result.error || "Unable to update activity."
+                    const getResponse = await fetch(
+                       `http://127.0.0.1:5000/api/patients/${currentPatientId}/daily-activities`,
+                       {
+                            headers: {
+                               "Authorization": `Bearer ${token}`
+                            }
+                       }
                     );
+
+                    const getResult = await getResponse.json();
+
+                    if (!getResponse.ok) {
+                        throw new Error(getResult.message || "Unable to fetch activities.");
+                    }
+
+                    const activity = (getResult.activities || []).find(
+                        item => item.activity_id === activityId
+                    );
+
+                    if (!activity) {
+                        throw new Error("Activity not found.");
+                    }
+
+                    const name = prompt("Activity name:", activity.activity_name);
+                    if (name === null || !name.trim()) return;
+
+                    const description = prompt(
+                       "Description:", activity.description || ""
+                    );
+                    if (description === null || !description.trim()) return;
+
+                    const date = prompt(
+                        "Date (YYYY-MM-DD):", activity.activity_date
+                    );
+                    if (date === null || !/^\d{4}-\d{2}-\d{2}$/.test(date.trim())) {
+                       alert("Enter date in YYYY-MM-DD format.");
+                       return;
+                    }
+
+                    const time = prompt(
+                       "Time (e.g. 10:30 AM):", activity.activity_time
+                    );
+                    if (time === null || !time.trim()) return;
+
+                    const response = await fetch(
+                        `http://127.0.0.1:5000/api/daily-activities/${activityId}`,
+                        {
+                            method: "PUT",
+                            headers: {
+                                "Authorization": `Bearer ${token}`,
+                                "Content-Type": "application/json"
+                            },
+                            body: JSON.stringify({
+                                activity_name: name.trim(),
+                                description: description.trim(),
+                                activity_date: date.trim(),
+                                activity_time: time.trim()
+                            })
+                        }
+                    );
+
+                     const result = await response.json();
+
+                     if (!response.ok) {
+                        throw new Error(result.message || "Unable to update activity.");
+                    }
+  
+                    alert("Activity updated successfully!");
+                    await loadActivities();
+                    await loadDashboardData();
+                    return;
                 }
 
-                await loadActivities();
-                await loadDashboardData();
+                // DELETE ACTIVITY
+                if (action === "delete") {
+
+                    if (!confirm("Are you sure you want to delete this activity?")) {
+                        return;
+                    }
+
+                    const response = await fetch(
+                        `http://127.0.0.1:5000/api/daily-activities/${activityId}`,
+                        {
+                            method: "DELETE",
+                            headers: {
+                                "Authorization": `Bearer ${token}`
+                           }
+                        }
+                    );
+
+                    const result = await response.json();
+
+                    if (!response.ok) {
+                        throw new Error(result.message || "Unable to delete activity.");
+                    }
+
+                    alert("Activity deleted successfully!");
+                    await loadActivities();
+                    await loadDashboardData();
+                    return;
+                 }
+
+                // MARK AS COMPLETED
+                if (button.classList.contains("complete-btn") &&
+                    !button.classList.contains("done")) {
+
+                    const response = await fetch(
+                        `http://127.0.0.1:5000/api/daily-activities/${activityId}`,
+                        {
+                            method: "PUT",
+                            headers: {
+                               "Authorization": `Bearer ${token}`,
+                               "Content-Type": "application/json"
+                            },
+                            body: JSON.stringify({
+                                status: "Completed"
+                            })
+                        }
+                    );
+
+                    const result = await response.json();
+
+                    if (!response.ok) {
+                        throw new Error(result.message || "Unable to complete activity.");
+                    }
+
+                    await loadActivities();
+                    await loadDashboardData();
+                }
 
             } catch (error) {
-                console.error("Update Activity Error:", error);
+                console.error("Activity action error:", error);
                 alert(error.message);
-            }
+           }
         });
-    }
+}
 
 
     // =====================================
@@ -371,7 +523,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         try {
             const response = await fetch(
-                `http://127.0.0.1:5000/api/patients/${patientId}/medicines`,
+                `http://127.0.0.1:5000/api/patients/${currentPatientId}/medicines`,
                 {
                     method: "GET",
                     headers: {
@@ -615,7 +767,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 ? `http://127.0.0.1:5000/api/medicines/${editingMedicineId}`
                 : "http://127.0.0.1:5000/api/medicines";
 
-            if (!isEditing) payload.patient_id = patientId;
+            if (!isEditing) payload.patient_id = currentPatientId;
 
             try {
                 const response = await fetch(url, {
@@ -651,7 +803,7 @@ document.addEventListener("DOMContentLoaded", function () {
             if (action === "edit") {
                 try {
                     const response = await fetch(
-                        `http://127.0.0.1:5000/api/patients/${patientId}/medicines`,
+                        `http://127.0.0.1:5000/api/patients/${currentPatientId}/medicines`,
                         { headers: { "Authorization": `Bearer ${token}` } }
                     );
                     const result = await response.json();
@@ -686,7 +838,6 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     // Initial medication loading
-    loadMedicines();
 
 
 // =====================================
@@ -723,7 +874,7 @@ if (appointmentsSection) {
 async function loadAppointments() {
     try {
         const response = await fetch(
-            `http://127.0.0.1:5000/api/patients/${patientId}/appointments`,
+            `http://127.0.0.1:5000/api/patients/${currentPatientId}/appointments`,
             {
                 headers: {
                     "Authorization": `Bearer ${token}`
@@ -847,7 +998,7 @@ if (addAppointmentBtn) {
                         "Authorization": `Bearer ${token}`
                     },
                     body: JSON.stringify({
-                        patient_id: patientId,
+                        patient_id: currentPatientId,
                         doctor_name: doctorName,
                         appointment_date: appointmentDate,
                         appointment_time: appointmentTime,
@@ -917,7 +1068,7 @@ if (appointmentList) {
 
         if (action === "edit") {
             const currentAppointments = await fetch(
-                `http://127.0.0.1:5000/api/patients/${patientId}/appointments`,
+                `http://127.0.0.1:5000/api/patients/${currentPatientId}/appointments`,
                 {
                     headers: {
                         "Authorization": `Bearer ${token}`
@@ -1016,8 +1167,6 @@ if (appointmentList) {
     });
 }
 
-// Load appointments when dashboard opens
-loadAppointments();
 
 // =====================================
 // 7. MEMORY JOURNAL - FIRESTORE INTEGRATION
@@ -1035,7 +1184,7 @@ async function loadJournalEntries() {
 
     try {
         const response = await fetch(
-            `http://127.0.0.1:5000/api/patients/${patientId}/memories`,
+            `http://127.0.0.1:5000/api/patients/${currentPatientId}/memories`,
             {
                 headers: {
                     "Authorization": `Bearer ${token}`
@@ -1122,7 +1271,7 @@ if (saveJournalBtn && journalEntry) {
                         "Authorization": `Bearer ${token}`
                     },
 body: JSON.stringify({
-    patient_id: patientId,
+    patient_id: currentPatientId,
     title: "Memory",
     description: text,
     memory_date: new Date().toISOString().split("T")[0]
@@ -1239,9 +1388,6 @@ body: JSON.stringify({
     });
 }
 
-// Load memories when dashboard opens
-loadJournalEntries();
-
 
     // =====================================
     // 8. WEEKLY PROGRESS CHART - FIRESTORE
@@ -1254,7 +1400,7 @@ loadJournalEntries();
 
         try {
             const response = await fetch(
-                `http://127.0.0.1:5000/api/patients/${patientId}/daily-activities`,
+                `http://127.0.0.1:5000/api/patients/${currentPatientId}/daily-activities`,
                 {
                     headers: {
                         "Authorization": `Bearer ${token}`
@@ -1362,9 +1508,7 @@ loadJournalEntries();
         }
     }
 
-    // Load chart when dashboard opens
-    loadWeeklyProgressChart();
-
+    
     // =====================================
     // 9. LOGOUT CONFIRMATION POPUP
     // =====================================
@@ -1470,7 +1614,7 @@ loadJournalEntries();
     async function loadDashboardData() {
         try {
             const response = await fetch(
-                `http://127.0.0.1:5000/api/dashboard/${patientId}`,
+                `http://127.0.0.1:5000/api/dashboard/${currentPatientId}`,
                 {
                     method: "GET",
                     headers: {
@@ -1516,12 +1660,24 @@ loadJournalEntries();
                 document.querySelector(".patient-info p");
 
             if (patientNameElement) {
-                patientNameElement.textContent = result.patient.name;
+                patientNameElement.textContent = result.patient.full_name || result.patient.name || "Patient";
             }
 
             if (patientDetailsElement) {
                 patientDetailsElement.textContent =
                     `Patient ID: ${result.patient.patient_id} | Age: ${result.patient.age}`;
+            }
+
+            const patientAvatar = document.querySelector(".patient-avatar");
+            if (patientAvatar) {
+                const patientName = result.patient.full_name || result.patient.name || "Patient";
+                patientAvatar.textContent = patientName
+                    .split(" ")
+                    .filter(Boolean)
+                    .map(part => part.charAt(0))
+                    .join("")
+                    .substring(0, 2)
+                    .toUpperCase();
             }
 
 // Display caregiver name
@@ -1567,8 +1723,259 @@ if (caregiverData) {
         }
     }
 
-    // Initial loading
-    loadDashboardData();
-    loadActivities();
+    // =====================================
+    // LOAD CAREGIVER'S PATIENTS AND DASHBOARD
+    // =====================================
+
+    const patientSelector = document.getElementById("patientSelector");
+
+    async function loadSelectedPatientData(patient) {
+        currentPatientId = patient.patient_id;
+
+        const patientNameElement = document.querySelector(".patient-info h2");
+        const patientDetailsElement = document.querySelector(".patient-info p");
+        const patientAvatar = document.querySelector(".patient-avatar");
+
+        const patientName = patient.full_name || patient.name || "Patient";
+
+        if (patientNameElement) patientNameElement.textContent = patientName;
+        if (patientDetailsElement) {
+            patientDetailsElement.textContent =
+                `Patient ID: ${currentPatientId} | Age: ${patient.age ?? "Not specified"}`;
+        }
+        if (patientAvatar) {
+            patientAvatar.textContent = patientName
+                .split(" ")
+                .filter(Boolean)
+                .map(part => part.charAt(0))
+                .join("")
+                .substring(0, 2)
+                .toUpperCase();
+        }
+
+        // Load each dashboard section independently. One section failing
+        // must not make the patient selector show "Unable to load patients".
+        const sectionResults = await Promise.allSettled([
+            loadDashboardData(),
+            loadActivities(),
+            loadMedicines(),
+            loadAppointments(),
+            loadJournalEntries(),
+            loadWeeklyProgressChart()
+        ]);
+
+        sectionResults.forEach((result, index) => {
+            if (result.status === "rejected") {
+                console.error(`Dashboard section ${index + 1} failed:`, result.reason);
+            }
+        });
+    }
+
+    async function initializePatientDashboard() {
+        if (!patientSelector) {
+            console.error("Patient selector was not found in dashboard.html.");
+            return;
+        }
+
+        patientSelector.innerHTML = '<option value="">Loading patients...</option>';
+        patientSelector.disabled = true;
+
+        try {
+            const response = await fetch("http://127.0.0.1:5000/api/patients", {
+                method: "GET",
+                headers: {
+                    "Authorization": `Bearer ${token}`,
+                    "Content-Type": "application/json"
+                }
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.message || "Unable to fetch patients.");
+            }
+
+             patients = result.patients || [];
+
+            patientSelector.innerHTML = "";
+
+            if (patients.length === 0) {
+                patientSelector.innerHTML = '<option value="">No patients registered</option>';
+                document.querySelector(".patient-info h2").textContent = "No patient found";
+                document.querySelector(".patient-info p").textContent =
+                    "Register a patient to view the care dashboard.";
+                return;
+            }
+
+            patients.forEach(patient => {
+                if (!patient.patient_id) return;
+
+                const option = document.createElement("option");
+                option.value = patient.patient_id;
+                option.textContent = patient.full_name || patient.name || "Unnamed patient";
+                patientSelector.appendChild(option);
+            });
+
+            if (patientSelector.options.length === 0) {
+                patientSelector.innerHTML = '<option value="">Patient ID missing</option>';
+                throw new Error("The patient list did not include patient IDs.");
+            }
+
+            // Restore the last selection only if it belongs to this caregiver.
+            const savedPatientId = localStorage.getItem("dementiacare_selected_patient");
+            const savedPatient = patients.find(patient =>
+                patient.patient_id === savedPatientId
+            );
+
+            const selectedPatient = savedPatient || patients.find(patient =>
+                patient.patient_id === patientSelector.options[0].value
+            );
+
+            patientSelector.value = selectedPatient.patient_id;
+            patientSelector.disabled = false;
+
+        } catch (error) {
+            console.error("Patient list request failed:", error);
+            patientSelector.innerHTML = '<option value="">Unable to load patients</option>';
+            patientSelector.disabled = true;
+            alert(error.message || "Unable to load patients.");
+            return;
+        }
+
+        // Patient list loaded successfully. Load its dashboard separately so
+        // a dashboard-section error cannot overwrite the patient dropdown.
+        const selectedPatient = patients.find(patient =>
+            patient.patient_id === patientSelector.value
+        );
+
+        if (selectedPatient) {
+            try {
+                await loadSelectedPatientData(selectedPatient);
+            } catch (error) {
+                console.error("Selected patient dashboard failed:", error);
+            }
+        }
+    }
+
+    if (patientSelector) {
+        patientSelector.addEventListener("change", async function () {
+            const selectedPatient = Array.from(patientSelector.options)
+                .map(option => ({
+                    patient_id: option.value,
+                    full_name: option.textContent
+                }))
+                .find(patient => patient.patient_id === patientSelector.value);
+
+            if (!selectedPatient) return;
+
+            localStorage.setItem("dementiacare_selected_patient", selectedPatient.patient_id);
+            await loadSelectedPatientData(selectedPatient);
+        });
+    }
+
+// =====================================
+// ADD NEW PATIENT
+// =====================================
+
+const showAddPatientBtn = document.getElementById("showAddPatient");
+const addPatientForm = document.getElementById("addPatientForm");
+const cancelAddPatientBtn = document.getElementById("cancelAddPatient");
+const addPatientMessage = document.getElementById("addPatientMessage");
+
+if (showAddPatientBtn && addPatientForm) {
+    showAddPatientBtn.addEventListener("click", function () {
+        addPatientForm.hidden = !addPatientForm.hidden;
+        addPatientMessage.textContent = "";
+    });
+}
+
+if (cancelAddPatientBtn) {
+    cancelAddPatientBtn.addEventListener("click", function () {
+        addPatientForm.reset();
+        addPatientForm.hidden = true;
+        addPatientMessage.textContent = "";
+    });
+}
+
+if (addPatientForm) {
+    addPatientForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const patientData = {
+            full_name: document.getElementById("newPatientName").value.trim(),
+            age: Number(document.getElementById("newPatientAge").value),
+            gender: document.getElementById("newPatientGender").value,
+            phone_number: document.getElementById("newPatientPhone").value.trim(),
+            address: document.getElementById("newPatientAddress").value.trim()
+        };
+
+        if (!patientData.full_name || !patientData.age || !patientData.gender) {
+            addPatientMessage.textContent = "Please fill in all required fields.";
+            return;
+        }
+
+        const saveButton = addPatientForm.querySelector('button[type="submit"]');
+        saveButton.disabled = true;
+        addPatientMessage.textContent = "Saving patient...";
+
+        try {
+            const response = await fetch("http://127.0.0.1:5000/api/patients", {
+                method: "POST",
+                headers: {
+                    "Authorization": `Bearer ${token}`,
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(patientData)
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    result.message || result.error || "Unable to add patient."
+                );
+            }
+
+            if (!result.patient_id) {
+                throw new Error("Patient was saved, but the server did not return a patient ID.");
+            }
+
+            addPatientMessage.textContent = "Patient added successfully!";
+
+            addPatientForm.reset();
+            addPatientForm.hidden = true;
+
+            // Reload the caregiver's patient list.
+            await initializePatientDashboard();
+
+            // Automatically select the newly created patient.
+            const newPatient = patients.find(
+                patient => patient.patient_id === result.patient_id
+            );
+
+            if (newPatient && patientSelector) {
+                patientSelector.value = newPatient.patient_id;
+
+                localStorage.setItem(
+                    "dementiacare_selected_patient",
+                    newPatient.patient_id
+                );
+
+                await loadSelectedPatientData(newPatient);
+            }
+
+            alert("Patient added successfully!");
+
+        } catch (error) {
+            console.error("Add Patient Error:", error);
+            addPatientMessage.textContent = error.message;
+            alert(error.message);
+        } finally {
+            saveButton.disabled = false;
+        }
+    });
+}
+
+    initializePatientDashboard();
 
 });
