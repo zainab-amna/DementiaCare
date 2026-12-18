@@ -1,0 +1,409 @@
+/* =========================================
+   DEMENTIACARE - SHARED THEME STYLES
+   Light Mode | Dark Mode | System Mode
+========================================= */
+
+
+/* =========================================
+   1. LIGHT THEME (DEFAULT)
+========================================= */
+
+:root {
+    color-scheme: light;
+
+    --bg-primary: #f4f8fb;
+    --bg-secondary: #ffffff;
+    --bg-card: #ffffff;
+    --bg-input: #f8fafc;
+    --bg-hover: #edf5f7;
+
+    --text-primary: #172b3a;
+    --text-secondary: #647786;
+    --text-muted: #8b9aa6;
+
+    --border-color: #dce6ec;
+
+    --primary-color: #13b8c4;
+    --primary-hover: #0799a5;
+    --primary-light: #e2f8f9;
+
+    --success-color: #198754;
+    --error-color: #dc3545;
+
+    --shadow-color: rgba(20, 50, 70, 0.08);
+
+    --input-placeholder: #94a3b0;
+}
+
+
+/* =========================================
+   2. DARK THEME
+========================================= */
+
+body.dark {
+    color-scheme: dark;
+
+    --bg-primary: #101b29;
+    --bg-secondary: #172536;
+    --bg-card: #1b2b3d;
+    --bg-input: #142235;
+    --bg-hover: #263b50;
+
+    --text-primary: #f1f7fb;
+    --text-secondary: #c0ced9;
+    --text-muted: #94a8b8;
+
+    --border-color: #34495d;
+
+    --primary-color: #32c7d0;
+    --primary-hover: #56d9df;
+    --primary-light: #193d48;
+
+    --success-color: #45c98a;
+    --error-color: #ff737d;
+
+    --shadow-color: rgba(0, 0, 0, 0.25);
+
+    --input-placeholder: #91a4b5;
+}
+
+
+/* =========================================
+   3. GENERAL PAGE STYLES
+========================================= */
+
+body {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    transition:
+        background-color 0.3s ease,
+        color 0.3s ease;
+}
+
+
+/* Text */
+
+body,
+body p,
+body span,
+body label,
+body small {
+    transition: color 0.3s ease;
+}
+
+
+/* =========================================
+   4. LOGIN PAGE
+========================================= */
+
+body.dark .login-page,
+body.dark .form-section {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+}
+
+body.dark .login-card {
+    background-color: var(--bg-card);
+    color: var(--text-primary);
+    border-color: var(--border-color);
+    box-shadow: 0 12px 35px var(--shadow-color);
+}
+
+body.dark .login-card h1,
+body.dark .login-card h2,
+body.dark .login-card h3 {
+    color: var(--text-primary);
+}
+
+body.dark .login-card p,
+body.dark .signup-text,
+body.dark .security-note {
+    color: var(--text-secondary);
+}
+
+
+/* =========================================
+   5. REGISTRATION PAGE
+========================================= */
+
+body.dark .register-page,
+body.dark .register-form-section {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+}
+
+body.dark .register-card {
+    background-color: var(--bg-card);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    box-shadow: 0 12px 35px var(--shadow-color);
+}
+
+body.dark .register-heading h2,
+body.dark .register-card h3,
+body.dark .register-input-group label {
+    color: var(--text-primary);
+}
+
+body.dark .register-heading p,
+body.dark .step-description,
+body.dark .register-login,
+body.dark .register-footer {
+    color: var(--text-secondary);
+}
+
+body.dark .terms-option {
+    color: var(--text-secondary);
+}
+
+body.dark .terms-option a {
+    color: var(--primary-color);
+}
+
+
+/* =========================================
+   6. INPUT FIELDS
+========================================= */
+
+body.dark input,
+body.dark textarea,
+body.dark select {
+    background-color: var(--bg-input);
+    color: var(--text-primary);
+    border-color: var(--border-color);
+}
+
+body.dark input::placeholder,
+body.dark textarea::placeholder {
+    color: var(--input-placeholder);
+}
+
+body.dark input:focus,
+body.dark textarea:focus,
+body.dark select:focus {
+    border-color: var(--primary-color);
+    outline-color: var(--primary-color);
+}
+
+
+/* =========================================
+   7. BUTTONS
+========================================= */
+
+body.dark button {
+    transition:
+        background-color 0.3s ease,
+        color 0.3s ease,
+        border-color 0.3s ease;
+}
+
+body.dark .register-button,
+body.dark .login-button {
+    background-color: var(--primary-color);
+    color: #08252b;
+}
+
+body.dark .register-button:hover,
+body.dark .login-button:hover {
+    background-color: var(--primary-hover);
+}
+
+body.dark .secondary-button {
+    background-color: var(--bg-hover);
+    color: var(--text-primary);
+    border-color: var(--border-color);
+}
+
+
+/* =========================================
+   8. PROGRESS INDICATORS
+========================================= */
+
+body.dark .progress-step {
+    color: var(--text-secondary);
+}
+
+body.dark .progress-step.active,
+body.dark .progress-step.completed {
+    color: var(--primary-color);
+}
+
+body.dark .progress-line {
+    background-color: var(--border-color);
+}
+
+body.dark .progress-line.completed {
+    background-color: var(--primary-color);
+}
+
+
+/* =========================================
+   9. PASSWORD STRENGTH
+========================================= */
+
+body.dark .password-strength {
+    background-color: var(--bg-hover);
+}
+
+body.dark #strengthText {
+    color: var(--text-secondary);
+}
+
+
+/* =========================================
+   10. DASHBOARD
+========================================= */
+
+body.dark .dashboard-page,
+body.dark .dashboard-container,
+body.dark .main-content {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+}
+
+body.dark .dashboard-card,
+body.dark .stat-card,
+body.dark .content-card,
+body.dark .activity-card,
+body.dark .profile-card {
+    background-color: var(--bg-card);
+    color: var(--text-primary);
+    border-color: var(--border-color);
+    box-shadow: 0 8px 25px var(--shadow-color);
+}
+
+body.dark .dashboard-card h1,
+body.dark .dashboard-card h2,
+body.dark .dashboard-card h3,
+body.dark .stat-card h2,
+body.dark .content-card h2 {
+    color: var(--text-primary);
+}
+
+body.dark .dashboard-card p,
+body.dark .stat-card p,
+body.dark .content-card p {
+    color: var(--text-secondary);
+}
+
+
+/* Dashboard navigation */
+
+body.dark .sidebar,
+body.dark .navbar,
+body.dark .topbar {
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+    border-color: var(--border-color);
+}
+
+body.dark .sidebar a,
+body.dark .navbar a,
+body.dark .topbar a {
+    color: var(--text-secondary);
+}
+
+body.dark .sidebar a:hover,
+body.dark .navbar a:hover {
+    background-color: var(--bg-hover);
+    color: var(--primary-color);
+}
+
+
+/* =========================================
+   11. THEME SELECTOR
+========================================= */
+
+.theme-control {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.theme-control label {
+    color: var(--text-secondary);
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.theme-select {
+    padding: 9px 13px;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+
+    cursor: pointer;
+    outline: none;
+
+    transition: all 0.3s ease;
+}
+
+.theme-select:hover,
+.theme-select:focus {
+    border-color: var(--primary-color);
+}
+
+
+/* =========================================
+   12. LINKS
+========================================= */
+
+body.dark a {
+    transition: color 0.3s ease;
+}
+
+body.dark .login-card a,
+body.dark .register-card a {
+    color: var(--primary-color);
+}
+
+
+/* =========================================
+   13. TABLES AND LISTS
+========================================= */
+
+body.dark table {
+    color: var(--text-primary);
+    border-color: var(--border-color);
+}
+
+body.dark th,
+body.dark td {
+    border-color: var(--border-color);
+}
+
+body.dark tr:hover {
+    background-color: var(--bg-hover);
+}
+
+
+/* =========================================
+   14. SMOOTH THEME TRANSITION
+========================================= */
+
+.login-card,
+.register-card,
+.dashboard-card,
+.stat-card,
+.content-card,
+.activity-card,
+.profile-card,
+.sidebar,
+.navbar,
+.topbar,
+input,
+select,
+textarea,
+button {
+    transition:
+        background-color 0.3s ease,
+        color 0.3s ease,
+        border-color 0.3s ease,
+        box-shadow 0.3s ease;
+}
