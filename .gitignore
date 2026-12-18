@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+serviceAccountKey.json
+node_modules/
+
+venv/
+
+
+.env*
+venv/
+.venv/
+*serviceAccount*.json
+*firebase-adminsdk*.json
+*.pem
